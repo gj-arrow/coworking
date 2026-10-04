@@ -30,8 +30,12 @@ export type GateInput = {
 
 export type GateVerdict = { ok: true } | { ok: false; reason: GateReason };
 
-// Verdict order matters (ruling): inactive → closed → bad_code →
-// already_active → no_subscription → subscription_expired → limit_reached.
+// Verdict order matters: inactive → closed → bad_code → already_active →
+// subscription stage → limit_reached. In the subscription stage,
+// subscriptionPaidUntilPassed is checked BEFORE !activeSubscription, so a
+// subscriber whose paidUntil has passed gets "subscription_expired";
+// "no_subscription" applies only when there is no active subscription
+// object AND paidUntil has not passed.
 export function checkInGate(i: GateInput): GateVerdict {
   if (i.venueStatus !== "approved") return { ok: false, reason: "venue_inactive" };
   if (!i.venueOpenNow) return { ok: false, reason: "venue_closed" };

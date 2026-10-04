@@ -20,9 +20,6 @@ const gate = (over: Partial<GateInput> = {}): GateInput => ({
   ...over,
 });
 
-// 2026-10-05T01:50 local (night) — the runtime hour when this task ran.
-const now = new Date(2026, 9, 5, 12, 0);
-
 describe("checkInGate", () => {
   // order: inactive → closed → bad_code → already_active → subscription → limit
   it.each([
@@ -65,6 +62,11 @@ describe("checkInGate", () => {
     [
       "paid until yesterday → subscription_expired",
       gate({ subscriptionPaidUntilPassed: true }),
+      { ok: false, reason: "subscription_expired" },
+    ],
+    [
+      "order: paidUntil passed beats no_subscription (expired, not lapsed-then-none)",
+      gate({ activeSubscription: false, subscriptionPaidUntilPassed: true }),
       { ok: false, reason: "subscription_expired" },
     ],
     // verdict ORDER pinning (table above alone wouldn't catch reorderings)

@@ -18,3 +18,8 @@ export const loginSchema = z.object({
 export const subscribeSchema = z.object({
   planCode: z.enum(["daypass", "nomad", "unlimited"]),
 });
+
+// Body of POST /api/venues/:id/checkin (Task 7): 6-digit printed code.
+export const checkinSchema = z.object({
+  code: z.string().length(6),
+});

@@ -20,13 +20,14 @@ export function planPeriod(code: string, startedAt: Date): Date {
 export async function getActiveSubscription(
   prisma: PrismaClient,
   userId: string,
-): Promise<Subscription | null> {
+): Promise<(Subscription & { plan: Plan }) | null> {
   const now = new Date();
+  // widened to include plan (Type Task 5 deferred this widening here)
   return prisma.subscription.findFirst({
     where: { userId, status: "active", paidUntil: { gt: now } },
     orderBy: { startedAt: "desc" },
     include: { plan: true },
-  });
+  }) as Promise<(Subscription & { plan: Plan }) | null>;
 }
 
 // How many check-ins the subscription still has left. limit 0 = unlimited →

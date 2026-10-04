@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js build
+.next/
+out/
+build/
+
+# databases
+data/*.db
+data/*.db-journal
+*.sqlite
+
+# env
+.env
+.env.local
+.env*.local
+
+# misc
+.DS_Store
+*.log
+coverage/
+playwright-report/
+test-results/

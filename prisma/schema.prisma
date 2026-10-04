@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  name          String
+  role          String         @default("guest") // guest|partner|admin
+  createdAt     DateTime       @default(now())
+  sessions      Session[]
+  venues        Venue[]
+  subscriptions Subscription[]
+  checkins      CheckIn[]
+  payments      Payment[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+}
+
+model Venue {
+  id              String       @id @default(cuid())
+  partnerId       String
+  partner         User         @relation(fields: [partnerId], references: [id])
+  title           String
+  description     String       @default("")
+  city            String       @default("Minsk")
+  district        String // zybitskaya|oktyabrskaya|nemiga|center
+  lat             Float
+  lng             Float
+  wifiMbps        Int
+  hasSockets      Boolean      @default(true)
+  quietZone       Boolean      @default(false)
+  freeCoffee      Boolean      @default(true)
+  capacitySeats   Int          @default(12)
+  defaultOpensAt  String       @default("12:00")
+  defaultClosesAt String       @default("17:00")
+  rulesText       String       @default("")
+  checkinCode     String       @unique
+  photos          String       @default("")
+  status          String       @default("draft") // draft|moderation|approved|paused
+  createdAt       DateTime     @default(now())
+  hours           VenueHours[]
+  checkins        CheckIn[]
+  poolEntries     PoolEntry[]
+
+  @@index([district, status])
+}
+
+model VenueHours {
+  id       String @id @default(cuid())
+  venueId  String
+  venue    Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  weekday  Int // 1=Mon … 7=Sun
+  opensAt  String
+  closesAt String
+
+  @@unique([venueId, weekday])
+}
+
+model Plan {
+  id            String         @id @default(cuid())
+  code          String         @unique // daypass|nomad|unlimited
+  titleEn       String
+  titleRu       String
+  priceKop      Int
+  checkinLimit  Int // 0 = unlimited
+  subscriptions Subscription[]
+  payments      Payment[]
+}
+
+model Subscription {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  planId    String
+  plan      Plan      @relation(fields: [planId], references: [id])
+  status    String    @default("active") // active|expired
+  startedAt DateTime  @default(now())
+  paidUntil DateTime
+  checkins  CheckIn[]
+  payments  Payment[]
+}
+
+model CheckIn {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  venueId        String
+  venue          Venue         @relation(fields: [venueId], references: [id])
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  openedAt       DateTime      @default(now())
+  closedAt       DateTime?
+  status         String        @default("open") // open|confirmed|rejected|closed
+  // pilot-simplification: один активный чек-ин на пользователя, выход — close либо 17:00
+
+  @@index([venueId, status])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id])
+  planId         String
+  plan           Plan          @relation(fields: [planId], references: [id])
+  amountKop      Int
+  provider       String        @default("mock") // mock|stripe
+  receiptNo      String        @unique
+  status         String        @default("paid")
+  createdAt      DateTime      @default(now())
+}
+
+model PoolEntry {
+  id               String @id @default(cuid())
+  month            String // "YYYY-MM"
+  venueId          String
+  venue            Venue  @relation(fields: [venueId], references: [id])
+  confirmedMinutes Int
+  shareKop         Int
+
+  @@unique([month, venueId])
+}

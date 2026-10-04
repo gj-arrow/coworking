@@ -13,3 +13,8 @@ export const loginSchema = z.object({
   email: z.email(),
   password: z.string(),
 });
+
+// Body of POST /api/subscriptions (Task 5).
+export const subscribeSchema = z.object({
+  planCode: z.enum(["daypass", "nomad", "unlimited"]),
+});

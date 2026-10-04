@@ -25,6 +25,7 @@ export async function getActiveSubscription(
   return prisma.subscription.findFirst({
     where: { userId, status: "active", paidUntil: { gt: now } },
     orderBy: { startedAt: "desc" },
+    include: { plan: true },
   });
 }
 

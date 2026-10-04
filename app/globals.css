@@ -1,1 +1,263 @@
-:root { color-scheme: light }
+/* Workbrew — кастомная дизайн-система «тёплой третьей среды» (спека §4).
+   Токены ниже — фиксированный API для следующих задач (Task 11 расширяет
+   только компонентными классами). Зелёный (--green-ok) — только для
+   смысла «есть место». */
+:root {
+  --paper: #faf6ee;      /* фон */
+  --linen: #f1e9da;      /* карточки */
+  --espresso: #3b2a1d;   /* основной текст */
+  --oak: #8a6b46;        /* акцентный коричневый */
+  --green-ok: #2f7d4f;   /* «есть место» */
+  --amber: #b87d1b;      /* «занято/внимание» */
+  --ink: #241b12;
+  --danger: #8c2f2f;     /* деструктивные действия / ошибки полей */
+  --radius-card: 14px;
+  --shadow-card: 0 6px 24px rgba(59, 42, 29, .08);
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-ui: "Segoe UI", system-ui, sans-serif;
+  /* служебные (не часть API): тонкие линии и ширина контента */
+  --wb-line: rgba(59, 42, 29, .16);
+  --wb-width: 1120px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.55;
+}
+
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  color: var(--espresso);
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible { outline: 2px solid var(--oak); outline-offset: 2px; }
+
+::selection { background: color-mix(in srgb, var(--oak) 24%, transparent); }
+
+/* ── Каркас ──────────────────────────────────────────────── */
+.wb-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+.wb-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 var(--wb-line);
+}
+.wb-header-inner {
+  max-width: var(--wb-width);
+  margin-inline: auto;
+  padding: .6rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.wb-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  letter-spacing: -.01em;
+  color: var(--espresso);
+}
+.wb-logo-mark { color: var(--oak); flex: none; }
+
+.wb-nav { display: flex; gap: .25rem; }
+.wb-nav-link {
+  padding: .5rem .75rem;
+  border-radius: 10px;
+  color: var(--espresso);
+  transition: background-color .15s ease;
+}
+.wb-nav-link:hover { background: color-mix(in srgb, var(--oak) 10%, transparent); }
+
+.wb-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+.wb-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--wb-width);
+  margin-inline: auto;
+  padding: 2.75rem 1.25rem 4rem;
+}
+
+.wb-footer {
+  background: var(--linen);
+  box-shadow: 0 -1px 0 var(--wb-line);
+}
+.wb-footer-inner {
+  max-width: var(--wb-width);
+  margin-inline: auto;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .85rem;
+  color: color-mix(in srgb, var(--espresso) 72%, transparent);
+}
+/* разделитель между копирайтом и городом — декор, не текст */
+.wb-footer-inner span + span::before { content: "·"; margin-right: .5rem; }
+
+/* ── Кнопки ──────────────────────────────────────────────── */
+.wb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 40px;
+  padding: .5rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .08s ease;
+}
+.wb-btn:active { transform: scale(.96); }
+.wb-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.wb-btn--primary { background: var(--oak); color: #fdfbf6; }
+.wb-btn--primary:hover { background: #7a5d3b; }
+.wb-btn--ghost {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--oak) 45%, transparent);
+  color: var(--espresso);
+}
+.wb-btn--ghost:hover {
+  border-color: var(--oak);
+  background: color-mix(in srgb, var(--oak) 8%, transparent);
+}
+.wb-btn--danger { background: var(--danger); color: #fdfbf6; }
+.wb-btn--danger:hover { background: #7a2727; }
+.wb-lang { font-weight: 600; letter-spacing: .06em; }
+
+/* ── Бейджи ──────────────────────────────────────────────── */
+.wb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .18rem .62rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+}
+.wb-badge--green { color: var(--green-ok); background: color-mix(in srgb, var(--green-ok) 12%, transparent); }
+.wb-badge--amber { color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+
+/* ── Карточки ────────────────────────────────────────────── */
+.wb-card {
+  background: var(--linen);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 1.25rem 1.4rem;
+}
+
+/* ── Поля формы ──────────────────────────────────────────── */
+.wb-field { display: flex; flex-direction: column; gap: .4rem; }
+.wb-label { font-size: .86rem; font-weight: 600; color: var(--espresso); }
+.wb-input {
+  min-height: 40px;
+  padding: .5rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--espresso) 22%, transparent);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.wb-input:focus {
+  outline: none;
+  border-color: var(--oak);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--oak) 18%, transparent);
+}
+.wb-error { color: var(--danger); font-size: .82rem; }
+
+/* ── Лендинг ─────────────────────────────────────────────── */
+.wb-hero { padding-top: 3rem; max-width: 780px; animation: wb-rise .45s ease both; }
+.wb-hero h1 {
+  font-size: clamp(2.1rem, 5.4vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: -.015em;
+}
+.wb-hero-sub {
+  margin-top: 1rem;
+  max-width: 58ch;
+  font-size: 1.08rem;
+  color: color-mix(in srgb, var(--ink) 82%, var(--paper));
+  text-wrap: pretty;
+}
+.wb-cta-row {
+  margin-top: 1.6rem;
+  display: flex;
+  gap: .7rem;
+  flex-wrap: wrap;
+}
+
+.wb-section { margin-top: 4.5rem; }
+.wb-section-title { font-size: 1.65rem; }
+
+.wb-steps {
+  margin-top: 1.4rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin-left: 0;
+}
+.wb-step { padding: 1.3rem 1.4rem 1.5rem; transition: transform .18s ease, box-shadow .18s ease; }
+.wb-step:hover { transform: translateY(-2px); }
+.wb-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.6px solid var(--oak);
+  background: color-mix(in srgb, var(--oak) 10%, transparent);
+  color: var(--oak);
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-bottom: .85rem;
+}
+.wb-step-text { line-height: 1.5; }
+
+@keyframes wb-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-hero { animation: none; }
+  .wb-step, .wb-btn { transition: none; }
+  .wb-step:hover { transform: none; }
+}
+
+@media (max-width: 720px) {
+  .wb-main { padding-top: 1.75rem; padding-bottom: 2.75rem; }
+  .wb-hero { padding-top: 1.5rem; }
+  .wb-section { margin-top: 3rem; }
+  .wb-steps { grid-template-columns: 1fr; }
+}

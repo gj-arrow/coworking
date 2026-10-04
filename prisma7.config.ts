@@ -7,6 +7,7 @@
 // working directory, so "../data" would escape the repo. We anchor the file to
 // the repo layout (data/app.db) regardless of the .env value.
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "prisma/config";
 
 try {
@@ -15,7 +16,15 @@ try {
   // no .env — DATABASE_URL can still come from the process environment
 }
 
-export const DATABASE_FILE = path.resolve(import.meta.dirname, "data", "app.db");
+// Normally import.meta.dirname (repo root, since this file sits there). Under
+// Next's bundler import.meta is rewritten and dirname is undefined, so fall
+// back to import.meta.url, then to cwd (all our CLI/dev runs start here).
+const here =
+  import.meta.dirname ??
+  (import.meta.url ? path.dirname(fileURLToPath(import.meta.url)) : undefined) ??
+  process.cwd();
+
+export const DATABASE_FILE = path.resolve(here, "data", "app.db");
 export const DATABASE_URL = `file:${DATABASE_FILE.replaceAll("\\", "/")}`;
 
 export default defineConfig({
